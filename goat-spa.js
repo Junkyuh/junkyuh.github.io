@@ -1,11 +1,13 @@
 // GoatCounter SPA route tracking for sub00k.com.
-// The site is a React SPA: history.pushState changes don't trigger count.js
-// automatically, so we hook pushState/replaceState/popstate and re-count.
 
 (function () {
+  // Language and section changes share the same page.
+  var lastPath = location.pathname;
   function count() {
+    if (location.pathname === lastPath) return;
+    lastPath = location.pathname;
     if (window.goatcounter && window.goatcounter.count) {
-      window.goatcounter.count({ path: location.pathname + location.search });
+      window.goatcounter.count({ path: lastPath + location.search });
     }
   }
   var push = history.pushState;
@@ -16,8 +18,6 @@
   var replace = history.replaceState;
   history.replaceState = function () {
     replace.apply(this, arguments);
-    // replaceState fires on initial load in some setups; guard duplicates
-    if (!window.__gcInit) { window.__gcInit = true; return; }
     count();
   };
   window.addEventListener('popstate', count);
